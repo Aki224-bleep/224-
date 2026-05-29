@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Message For You</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Georgia', serif; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 20px;
+        }
+        .container { 
+            background: white; 
+            padding: 40px 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            text-align: center; 
+            max-width: 500px; 
+            width: 100%;
+            transition: all 0.5s ease;
+        }
+        h2 { color: #4a4a4a; margin-bottom: 20px; font-weight: normal; font-style: italic; }
+        input { 
+            padding: 12px; 
+            width: 80%; 
+            margin: 15px 0; 
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            text-align: center; 
+            font-size: 18px; 
+            letter-spacing: 2px;
+            outline: none;
+        }
+        input:focus { border-color: #a1c4fd; }
+        button { 
+            padding: 12px 30px; 
+            background: #9ab5e1; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        button:hover { background: #829fc9; }
+        .error { color: #cc0000; font-size: 14px; margin-top: 10px; height: 18px; }
+        .hidden { display: none; }
+        .card-message { 
+            text-align: left; 
+            line-height: 1.8; 
+            color: #333; 
+            font-size: 17px; 
+            white-space: pre-line;
+            animation: fadeIn 1.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="card-box">
+        <!-- LOCK SCREEN -->
+        <div id="lock-screen">
+            <h2>You have received a private message</h2>
+            <p style="color: #777; font-size: 14px;">Enter the 4-digit PIN to unlock</p>
+            <input type="password" id="pin-input" maxlength="4" placeholder="••••">
+            <br>
+            <button onclick="unlockCard()">Unlock</button>
+            <div id="error-msg" class="error"></div>
+        </div>
+
+        <!-- HIDDEN MESSAGE SCREEN -->
+        <div id="message-screen" class="hidden">
+            <div class="card-message" id="secret-text"></div>
+        </div>
+    </div>
+
+    <script>
+        // Your message is safely scrambled here so it's not visible in plain text.
+        const encryptedMessage = "SSBtYXkgbm90IGFsd2F5cyBiZSBhYmxlIHRvIGhlYXIgeW91IDEwMCUsIGJ1dCBJIHdhbnQgeW91IHRvIGtub3cgdGhhdCBJIGZlZWwgeW91ciBwcmVzZW5jZSBhIHRob3VzYW5kIHRpbWVzIG1vcmUgZXZlcnkgc2luZ2xlIGRheS4gWW91IG1pZ2h0IHRoaW5rIEkgaGF2ZSBubyBwbGFucyB0byBvcGVuIG15IGhlYXJ0IHRvIHlvdSwgYnV0IEkgYW0gYWN0dWFsbHkgbW92aW5nIHF1aWV0bHkgYmVoaW5kIHRoZSBzY2VuZXMuIEkgd2FudCB0byBtYWtlIGNvbXBsZXRlbHkgc3VyZSB0aGF0IHRoaXMgaXNuJ3QganVzdCBhbm90aGVyIGNhc2Ugb2YgdGhlIHJpZ2h0IHBlcnNvbiBhdCB0aGUgd3JvbmYgdGltZS4gT25lIG9mIHRoZSB0aGluZ3MgSSd2ZSBiZWVuIGRvaW5nIGlzIGFza2luZyBmb3IgbXkgcGFyZW50cycgYmxlc3NpbmcuIFRoZXkgYWdyZWUgdGhhdCBpdCBpcyB0aW1lIGZvciBtZSB0byBtZWV0IHNvbWVvbmUgYW5kIHNldHRsZSBkb3duLiBUaGF0IHdhcyB0aGUgZXhhY3QgbW9tZW50IEkga25ldyB5b3Ugd2VyZSB0aGUgb25l4oCUYmVjYXVzZSBldmVyeXRoaW5nIGlzIGZpbmFsbHkgYWxpZ25pbmcgd2l0aCBteSBwcmF5ZXJzIGFuZCBteSBwYXJlbnRzJyB3aXNoZXMuCgpQbGVhc2UgbWFyayB0aGlzIGRheSBvbiB5b3VyIGNhbGVuZGFyLCBiZWNhdXNlIEkgYW0gb2ZmaWNpYWxseSBnaXZpbmcgeW91IG15ICZZZXMuJyAKCkkgYW0geW91cnMgdHJ1bHku";
+        
+        // CHOOSE YOUR 4-DIGIT PIN HERE
+        const CORRECT_PIN = "0224"; 
+
+        function unlockCard() {
+            const input = document.getElementById('pin-input').value;
+            const error = document.getElementById('error-msg');
+            
+            if (input === CORRECT_PIN) {
+                // Decodes the message and smoothly transitions
+                document.getElementById('lock-screen').classList.add('hidden');
+                const messageScreen = document.getElementById('message-screen');
+                messageScreen.classList.remove('hidden');
+                
+                // Decode from base64 safely supporting utf-8 characters
+                document.getElementById('secret-text').innerText = decodeURIComponent(atob(encryptedMessage).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                
+                document.getElementById('card-box').style.maxWidth = "600px";
+            } else {
+                error.innerText = "Incorrect PIN. Please try again.";
+                document.getElementById('pin-input').value = "";
+            }
+        }
+    </script>
+</body>
+</html>
